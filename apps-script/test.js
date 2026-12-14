@@ -73,6 +73,16 @@ for (const cc of ['review_requested', 'team_mention', 'ci_activity', 'your_activ
   check('merge notice recognised', lib.STATE_NOTICE.test(n.reviewBody), n.reviewBody);
 }
 
+// A hunk quoted line by line is one hunk, unquoted, and a quote in the reply
+// that follows stays in the reply.
+{
+  const n = lib.parseNotification(fixtures.find(f => /every hunk line is quoted/.test(f.name)));
+  const item = n.items[0];
+  check('quoted hunk unquoted', item && !/^>/m.test(item.hunk), item && item.hunk);
+  check('quoted context line kept', item && /^ The client gives up/m.test(item.hunk), item && item.hunk);
+  check('reply quote stays in reply', item && /^> as discussed/m.test(item.text), item && item.text);
+}
+
 // A state_change-CC'd comment IS a comment and must survive.
 {
   const real = fixtures.find(f => /state_change@, not author@/.test(f.name));

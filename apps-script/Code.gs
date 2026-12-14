@@ -292,6 +292,13 @@ function parseOpening(content) {
  * inline comment that does not exist.
  */
 var HUNK_OPENER = /^> ?[@+\-]/;
+
+/**
+ * A line that continues a hunk after its opener: a diff line or a blank, bare or quoted.
+ * GitHub quotes either the opener alone or every line of the hunk. A quote in prose,
+ * "> text", has one space where a quoted context line has two, so it never matches.
+ */
+var HUNK_LINE = /^(?:> ?)?[+\-]|^(?:> )? |^>?\s*$/;
 var HUNK_MAX_LINES = 14;
 
 /**
@@ -308,15 +315,11 @@ function splitReview(content) {
 
   while (i < lines.length) {
     var hunk = [lines[i++]];
-    // The hunk runs through adjacent diff lines, blanks included; it ends at
-    // the first line that is neither blank nor a diff line.
-    while (i < lines.length && (lines[i].trim() === '' || /^[ +\-]/.test(lines[i]))) {
-      hunk.push(lines[i++]);
-    }
+    while (i < lines.length && HUNK_LINE.test(lines[i])) hunk.push(lines[i++]);
     var text = [];
     while (i < lines.length && !HUNK_OPENER.test(lines[i])) text.push(lines[i++]);
     items.push({
-      hunk: hunk.join('\n').replace(/^> ?/, '').replace(/\s+$/, ''),
+      hunk: hunk.join('\n').replace(/^> ?/gm, '').replace(/\s+$/, ''),
       text: text.join('\n').trim(),
       where: ''
     });
