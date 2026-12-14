@@ -44,7 +44,7 @@ var QUERY = 'from:notifications@github.com ' +
   '-cc:your_activity@noreply.github.com newer_than:' + MAX_AGE_DAYS + 'd';
 
 // "Merged #123 into main." and friends are not comments.
-var STATE_NOTICE = /^(Merged|Closed|Reopened|Converted|Deleted)\b/;
+var STATE_NOTICE = /^(Merged|Closed|Reopened|Converted|Deleted|Assigned|Unassigned)\b/;
 
 var BAR = {
   'approved': '#1f6b45',
@@ -203,7 +203,7 @@ function run() {
       if (!parsed) continue;
       if (login && parsed.author === login) continue;
       if (/\[bot\]$/.test(parsed.author)) continue;
-      if (!parsed.matchedOpening && STATE_NOTICE.test(parsed.body)) continue;
+      if (isStateNotice(parsed)) continue;
 
       var payloads = buildPayloads(parsed);
       for (var k = 0; k < payloads.length; k++) {
@@ -374,6 +374,11 @@ function parseNotification(msg) {
   };
 }
 
+/** Whether a parsed notification is an event such as a merge or an assignment, not a comment. */
+function isStateNotice(n) {
+  return !n.matchedOpening && STATE_NOTICE.test(n.reviewBody);
+}
+
 // -------------------------------------------------------------- rendering
 
 /** GitHub Markdown -> Slack mrkdwn. The dialects differ; see README. */
@@ -481,6 +486,7 @@ if (typeof module !== 'undefined') {
     trimHunk: trimHunk,
     parseFilePaths: parseFilePaths,
     parseNotification: parseNotification,
+    isStateNotice: isStateNotice,
     toMrkdwn: toMrkdwn,
     clip: clip,
     buildPayloads: buildPayloads,

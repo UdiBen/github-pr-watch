@@ -98,5 +98,13 @@
     "from": "sam-k <notifications@github.com>",
     "plainBody": "@sam-k commented on this pull request.\n\n> +## Retries\n> +\n> +A failed upload is retried three times, with backoff.\n\nThree, or until the deadline?\n\n> +## Out of Scope\n> +\n> +* Retrying a request the server refused.\n\nThanks @you\n\n--\nReply to this email directly or view it on GitHub: https://github.com/acme/widget-service/pull/91#discussion_r6002\nUnsubscribe from this thread: https://github.com/notifications/unsubscribe-auth/AAAA\nYou are receiving this because you were mentioned\n\nMessage ID: <acme/widget-service/pull/91/review/6002@github.com>",
     "htmlBody": "<p>In <a href=\"x\">docs/retries.md</a>:</p><p>In <a href=\"x\">docs/retries.md</a>:</p>"
+  },
+  {
+    "name": "synthetic: assignment notice, must not be posted as a comment",
+    "cc": "you@example.com, Assign <assign@noreply.github.com>",
+    "subject": "Re: [acme/widget-service] docs: describe the retry policy (PR #91)",
+    "from": "Sam Kay <notifications@github.com>",
+    "plainBody": "Assigned #91 to @you.\n\n--\nReply to this email directly or view it on GitHub: https://github.com/acme/widget-service/pull/91#event-7001\nUnsubscribe from this thread: https://github.com/notifications/unsubscribe-auth/AAAA\nYou are receiving this because you were assigned\n\nMessage ID: <acme/widget-service/pull/91/issue_event/7001@github.com>",
+    "htmlBody": "<p>Assigned #91 to @you.</p>"
   }
 ]

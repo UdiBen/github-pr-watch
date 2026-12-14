@@ -64,13 +64,14 @@ for (const cc of ['review_requested', 'team_mention', 'ci_activity', 'your_activ
   check('rejects ' + cc, !lib.ACCEPT_CC.test(cc + '@noreply.github.com'));
 }
 
-// A merge notice is not a comment: no "@user <verb>" opening, and the body
-// starts with the state verb.
-{
-  const notice = fixtures.find(f => /merge notice/.test(f.name));
-  const n = lib.parseNotification(notice);
-  check('merge notice has no opening', n.matchedOpening === false, n);
-  check('merge notice recognised', lib.STATE_NOTICE.test(n.reviewBody), n.reviewBody);
+// Merges and assignments are not comments: no "@user <verb>" opening, and the
+// body starts with the event's verb.
+for (const kind of ['merge', 'assignment']) {
+  const n = lib.parseNotification(fixtures.find(f => f.name.includes(kind + ' notice')));
+  check(kind + ' notice skipped', lib.isStateNotice(n), n);
+}
+for (const f of fixtures.filter(f => !/ notice/.test(f.name))) {
+  check('comment kept: ' + f.name, !lib.isStateNotice(lib.parseNotification(f)));
 }
 
 // A hunk quoted line by line is one hunk, unquoted, and a quote in the reply
